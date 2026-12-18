@@ -1,50 +1,323 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", sans-serif;
-  
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand & Design System Tokens */
+  --color-brand-green: #00FF7F;
+  --color-brand-blue: #0055FF;
+  --color-canvas: #050608;
+  --color-surface-glass: rgba(11, 13, 18, 0.76);
+  --color-surface-tile: rgba(14, 17, 24, 0.72);
+
   @keyframes text-gradient {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    0%, 10%, 84%, 100% { background-position: 0% 50%; }
+    24%, 68% { background-position: 100% 50%; }
   }
-  --animate-text-gradient: text-gradient 3s ease infinite;
+  --animate-text-gradient: text-gradient var(--video-loop-dur, 5.224s) ease-in-out infinite;
+
+  /*
+   * 100% GPU-Composited Glass Shape Cutout Reveal synced to the 5.224s laptop loop.
+   * Uses pure translate3d + opacity inside a static overflow-hidden rounded-[16px] mask
+   * (zero per-frame clip-path rasterization -> runs smoothly even in Battery Saver mode).
+   */
+  @keyframes glass-cut-reveal {
+    0%, 8% {
+      opacity: 0;
+      transform: translate3d(-101%, 0, 0);
+    }
+    9.5% {
+      opacity: 1;
+      transform: translate3d(-96%, 0, 0);
+    }
+    17.5% {
+      opacity: 1;
+      transform: translate3d(0%, 0, 0);
+    }
+    70% {
+      opacity: 1;
+      transform: translate3d(0%, 0, 0);
+    }
+    82.5% {
+      opacity: 1;
+      transform: translate3d(96%, 0, 0);
+    }
+    84%, 100% {
+      opacity: 0;
+      transform: translate3d(101%, 0, 0);
+    }
+  }
+  --animate-glass-cut-reveal: glass-cut-reveal var(--video-loop-dur, 5.224s) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+
+  /* Razor luminous selection-cut beam tracing the leading edge of entry & unhurried exit */
+  @keyframes glass-cut-beam {
+    0%, 8% {
+      opacity: 0;
+      transform: translate3d(0%, 0, 0);
+    }
+    9.5% {
+      opacity: 0.95;
+      transform: translate3d(2%, 0, 0);
+    }
+    17.2% {
+      opacity: 0.85;
+      transform: translate3d(99%, 0, 0);
+    }
+    18.8% {
+      opacity: 0;
+      transform: translate3d(100%, 0, 0);
+    }
+    68.5% {
+      opacity: 0;
+      transform: translate3d(0%, 0, 0);
+    }
+    70.2% {
+      opacity: 0.8;
+      transform: translate3d(2%, 0, 0);
+    }
+    82.2% {
+      opacity: 0.65;
+      transform: translate3d(99%, 0, 0);
+    }
+    84%, 100% {
+      opacity: 0;
+      transform: translate3d(100%, 0, 0);
+    }
+  }
+  --animate-glass-cut-beam: glass-cut-beam var(--video-loop-dur, 5.224s) cubic-bezier(0.22, 1, 0.36, 1) infinite;
+
+  /* Subtle diagonal specular glass sheen gliding slowly inside the revealed glass shape */
+  @keyframes glass-cut-sheen {
+    0%, 20% {
+      opacity: 0;
+      transform: translate3d(-120%, 0, 0) skewX(-20deg);
+    }
+    26% {
+      opacity: 0.55;
+    }
+    58% {
+      opacity: 0.4;
+      transform: translate3d(160%, 0, 0) skewX(-20deg);
+    }
+    64%, 100% {
+      opacity: 0;
+      transform: translate3d(160%, 0, 0) skewX(-20deg);
+    }
+  }
+  --animate-glass-cut-sheen: glass-cut-sheen var(--video-loop-dur, 5.224s) ease-out infinite;
+
+  @keyframes marquee-scroll {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+  }
+  --animate-marquee: marquee-scroll 24s linear infinite;
+
+  @keyframes loader-bar {
+    0% { transform: translate3d(-100%, 0, 0); }
+    100% { transform: translate3d(100%, 0, 0); }
+  }
+  --animate-loader-bar: loader-bar 1.4s linear infinite;
+
+  @keyframes loader-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  --animate-loader-spin: loader-spin 1.6s linear infinite;
 }
 
 html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
+  background-color: #050608;
+}
+
+section[id] {
+  scroll-margin-top: 6rem;
 }
 
 body {
-  font-family: "Inter", sans-serif;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  background-color: black;
-  color: white;
-  user-select: none; /* Prevent text selection for a more native feel */
+  background-color: #050608;
+  color: #f4f4f5;
+  user-select: none;
 }
 
-/* Allow selection only for specific text if needed, but for a landing page, none is often better */
 p, h1, h2, h3, span {
   user-select: text;
 }
 
-.font-display {
-  font-family: "Space Grotesk", sans-serif;
+h1, h2, h3 {
+  text-wrap: balance;
 }
 
-/* Optimize scrolling for mobile */
+.font-display {
+  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+
 .overflow-y-auto {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Button tactile feedback */
 button, a {
   cursor: pointer;
   user-select: none;
+}
+
+/* Sculpted Glass Shape Cutout Surface (single-pass blur for mid/high devices) */
+.glass-cut-surface {
+  background: linear-gradient(
+    135deg,
+    rgba(10, 14, 22, 0.68) 0%,
+    rgba(7, 10, 17, 0.56) 52%,
+    rgba(11, 17, 26, 0.66) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 255, 127, 0.16),
+    0 16px 30px -14px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Ultra-light zero-blur crystal glass surface for weak phones & Battery Saver (0ms GPU readback) */
+.glass-cut-surface-low {
+  background: linear-gradient(
+    135deg,
+    rgba(11, 16, 25, 0.84) 0%,
+    rgba(7, 10, 17, 0.78) 52%,
+    rgba(12, 18, 28, 0.84) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(0, 255, 127, 0.16),
+    0 12px 24px -10px rgba(0, 0, 0, 0.62);
+}
+
+/* Balanced crisp shadows for steady subtitles */
+.text-shadow-hero {
+  text-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.72),
+    0 5px 18px rgba(0, 0, 0, 0.42);
+}
+
+.text-shadow-sub {
+  text-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.78),
+    0 4px 14px rgba(0, 0, 0, 0.48);
+}
+
+/*
+ * Spatial Glass Surface System:
+ * Specular top rim light + controlled outer elevation creates real physical depth
+ * over the moving background video with isolated layout/style containment.
+ */
+.ds-card {
+  contain: layout style;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 26, 34, 0.8) 0%,
+    rgba(10, 12, 17, 0.86) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 20px 40px -16px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+@media (min-width: 768px) {
+  .ds-card {
+    background: linear-gradient(
+      180deg,
+      rgba(20, 24, 32, 0.68) 0%,
+      rgba(9, 11, 16, 0.78) 100%
+    );
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+}
+
+/* Zero-blur obsidian glass surface for weak/battery-saver phones (eliminates video blur readback) */
+.ds-card-low {
+  contain: layout style;
+  background: linear-gradient(
+    180deg,
+    rgba(18, 22, 30, 0.9) 0%,
+    rgba(9, 11, 17, 0.94) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 14px 28px -12px rgba(0, 0, 0, 0.72);
+}
+
+/* Interactive Bento Tile Surface */
+.ds-tile {
+  contain: layout style;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 29, 38, 0.78) 0%,
+    rgba(12, 15, 21, 0.85) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 24px -10px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.ds-tile-low {
+  contain: layout style;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 24, 32, 0.9) 0%,
+    rgba(11, 13, 20, 0.94) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 20px -10px rgba(0, 0, 0, 0.68);
+}
+
+/* Hairline editorial divider */
+.ds-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+}
+
+.ds-divider-right {
+  height: 1px;
+  background: linear-gradient(
+    270deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+}
+
+/* Pause off-screen GPU animations completely so weak mobile GPUs stay idle */
+.marquee-paused,
+.hero-paused [data-video-sync] {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  /* Keep pure-GPU Glass Shape reveal running smoothly even when Battery Saver enables reduced motion */
+  .animate-marquee {
+    animation-duration: 36s;
+  }
 }
